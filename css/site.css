@@ -1,0 +1,516 @@
+/* Bhaveshwar Aqua landing page.
+   Built from the Bhaveshwar Group's earlier microsite (same sections, sizes and lead flow, which follow
+   rustomjee-lavie.com), and asked to look "slightly different": the beige, bronze and black become cream, navy and
+   gold, from the Aqua logo and the Aqua promo the client sent. The banner is mirrored (copy left, picture right).
+   Gold is decoration on cream (rules, frames); gold text sits only on navy, and small gold-toned text on cream uses
+   --gold-text (4.5:1 or better). Type is Poppins throughout. Accessibility basics stay: contrast, focus, labels,
+   reduced motion. */
+
+:root {
+  --paper: #faf8f3;
+  --paper-2: #fff;
+  --ink: #111b2e;
+  --ink-2: #3b4658;
+  --gold-text: #7a5f14;
+  --banner: #0f2342;
+  --banner-ink: #fff;
+  --rule: #b8c0cc;
+  --line: #c9cfd8;
+  --navy: #0f2342;
+  --navy-2: #1c3a66;
+  --navy-deep: #0a1830;
+  --cream: #faf9f5;
+  --gold: #d4af37;
+  --gold-hover: #e2c15a;
+  --slate: #475569;
+  --slate-2: #64748b;
+  --slate-3: #cbd5e1;
+  --emerald: #059669;
+  --wa: #25d366;
+  --error: #b3261e;
+  --error-on-dark: #ffb4ab;
+  --font: "Poppins", system-ui, sans-serif;
+  --nav-h: 64px;
+  --ease: cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+/* ---------- base ---------- */
+
+*, *::before, *::after { box-sizing: border-box; }
+html { -webkit-text-size-adjust: 100%; scroll-padding-top: var(--nav-h); }
+html, body { overflow-x: clip; }
+body { margin: 0; background: var(--paper); color: var(--ink); font: 400 16px/1.4 var(--font); -webkit-font-smoothing: antialiased; }
+h1, h2, h3, p, figure, ul, fieldset { margin: 0; }
+ul { padding: 0; list-style: none; }
+img { display: block; max-width: 100%; height: auto; }
+button, input { font: inherit; color: inherit; }
+button { cursor: pointer; }
+a { color: inherit; }
+[hidden] { display: none !important; }
+:focus-visible { outline: 2px solid var(--ink); outline-offset: 2px; }
+summary { list-style: none; cursor: pointer; }
+summary::-webkit-details-marker { display: none; }
+@media (prefers-reduced-motion: no-preference) { html { scroll-behavior: smooth; } }
+
+.sprite { position: absolute; width: 0; height: 0; overflow: hidden; }
+.ico { width: 1em; height: 1em; flex-shrink: 0; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+.visually-hidden { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+.skip { position: absolute; left: 16px; top: -100px; z-index: 100; padding: 8px 16px; background: #fff; color: #000; }
+.skip:focus-visible { top: 8px; }
+.container { width: min(1320px, 100% - 48px); margin-inline: auto; }
+
+/* ---------- header: Lavie's black bar ---------- */
+
+.nav { position: fixed; inset: 0 0 auto; z-index: 50; height: var(--nav-h); background: var(--navy); color: #fff; box-shadow: inset 0 -1px 0 rgb(212 175 55 / 35%); }
+.nav__bar { display: flex; align-items: center; gap: 24px; height: 100%; }
+.nav__logo { display: block; flex-shrink: 0; }
+.nav__logo img { width: auto; height: 38px; } /* the Aqua logo is wide: lotus beside the name */
+.nav__links { display: flex; align-items: center; gap: clamp(22px, 3.4vw, 60px); margin-inline: auto; }
+.nav__links a, .nav__back { padding: 8px 0; color: #fff; font-size: 15px; font-weight: 600; letter-spacing: 1px; text-decoration: none; text-underline-offset: 6px; }
+.nav__links a:hover, .nav__back:hover { text-decoration: underline; }
+.nav__back { margin-left: auto; }
+.nav__cta { padding: 8px 16px; border: 0; background: var(--gold); color: var(--navy); font-size: 17px; font-weight: 600; transition: background-color 0.2s; }
+.nav__cta:hover { background: var(--gold-hover); }
+.nav a:focus-visible, .nav button:focus-visible { outline-color: #fff; }
+.nav__toggle { display: none; }
+main { padding-top: var(--nav-h); }
+
+/* ---------- banner: Lavie's poster, built in HTML and mirrored onto navy. Everything scales with the width. ---------- */
+
+.banner { position: relative; aspect-ratio: 20 / 9; overflow: hidden; background: var(--banner); color: var(--banner-ink); }
+.banner__photo { position: absolute; right: 4.5%; top: 8.7%; width: 55.25%; height: 81.3%; padding: 0.55vw; background: var(--cream); outline: 1px solid rgb(212 175 55 / 60%); outline-offset: 0.6vw; }
+.banner__photo picture { display: block; width: 100%; height: 100%; overflow: hidden; }
+.banner__photo img { width: 100%; height: 100%; object-fit: cover; object-position: 50% 50%; }
+/* the slideshow: three pictures stacked in the frame; the active one fades in */
+.hero__track { position: relative; width: 100%; height: 100%; overflow: hidden; }
+.hero__slide { position: absolute; inset: 0; opacity: 0; visibility: hidden; transition: opacity 0.9s ease, visibility 0s linear 0.9s; }
+.hero__slide.is-active { opacity: 1; visibility: visible; transition: opacity 0.9s ease, visibility 0s; }
+.hero__controls { position: absolute; left: 1vw; bottom: 0.7vw; display: none; align-items: center; gap: 2px; }
+.js .hero__controls { display: flex; }
+.hero__dot { position: relative; width: 24px; height: 24px; padding: 0; border: 0; background: none; cursor: pointer; }
+.hero__dot::before { content: ""; position: absolute; inset: 7px; border: 1.5px solid #fff; border-radius: 50%; background: rgb(255 255 255 / 30%); box-shadow: 0 1px 3px rgb(0 0 0 / 50%); }
+.hero__dot[aria-current="true"]::before { background: #fff; }
+.hero__pause { display: grid; place-items: center; width: 28px; height: 28px; margin-left: 4px; padding: 0; border: 0; border-radius: 50%; background: rgb(0 0 0 / 45%); color: #fff; cursor: pointer; }
+.hero__pause .ico { width: 12px; height: 12px; fill: currentColor; stroke: none; }
+.hero__tag { position: absolute; right: 1.2vw; bottom: 0.9vw; color: #fff; font-size: max(9px, 0.5vw); font-weight: 500; letter-spacing: 0.06em; text-transform: uppercase; text-shadow: 0 1px 3px rgb(0 0 0 / 70%); }
+.banner__copy { position: absolute; left: 3.6%; right: 63%; top: 14.6%; bottom: 10.6%; display: flex; flex-direction: column; }
+.banner__title { font-size: 3.45vw; font-weight: 400; letter-spacing: -0.02em; line-height: 1.07; }
+.banner__sub { margin-top: 1.7vw; color: #d5dceb; font-size: 1.22vw; letter-spacing: 0.02em; text-transform: uppercase; }
+.banner__badges { display: flex; flex-wrap: wrap; gap: 0.6vw; margin-top: 1.2vw; }
+.banner__cc { display: inline-flex; align-items: center; gap: 0.45vw; padding: 0.4vw 0.9vw 0.4vw 0.6vw; background: var(--gold); color: var(--navy); font-size: 0.92vw; font-weight: 600; letter-spacing: 0.1em; line-height: 1.2; text-transform: uppercase; }
+.banner__cc .ico { width: 1.25vw; height: 1.25vw; }
+.banner__cc--line { padding-left: 0.9vw; background: none; color: var(--gold); box-shadow: inset 0 0 0 1px var(--gold); }
+.banner__lockup { display: flex; align-items: center; margin-top: auto; }
+.lockup__by { padding-right: 1.6vw; }
+.lockup__by > span:first-child { display: block; margin-bottom: 0.7vw; font-size: 0.92vw; font-weight: 500; letter-spacing: 0.08em; line-height: 1.2; text-transform: uppercase; }
+.lockup__logos { display: flex; align-items: center; gap: 1.4vw; }
+.lockup__logo { width: auto; height: 4.4vw; } /* sized by eye: Bhaveshwar's name is small under its lotus */
+.lockup__name { padding: 0.3vw 0 0.3vw 1.6vw; border-left: 0.15vw dotted var(--gold); font-size: 2.7vw; font-weight: 400; letter-spacing: 0.01em; line-height: 1; text-transform: uppercase; }
+.lockup__name span { display: block; margin-top: 0.55vw; font-size: 1.1vw; font-weight: 500; letter-spacing: 0.1em; }
+.banner__price { margin: 2.1vw 0 0 -2vw; padding: 2.2vw 0 0 2vw; border-top: 0.15vw dotted var(--gold); color: var(--gold); font-size: 1.04vw; letter-spacing: 0.02em; text-transform: uppercase; white-space: nowrap; }
+.banner__rera { position: absolute; top: 1.4%; left: 1.35%; display: flex; flex-direction: row-reverse; align-items: flex-start; gap: 0.45vw; color: #d5dceb; font-size: max(8px, 0.58vw); line-height: 1.25; text-align: left; }
+.banner__rera img { width: clamp(44px, 2.7vw, 60px); height: auto; }
+.banner__tc { position: absolute; top: 72%; right: 1.1%; color: #a9b6cb; font-size: max(8px, 0.52vw); transform: rotate(180deg); writing-mode: vertical-rl; }
+
+/* ---------- shared pieces ---------- */
+
+.section { padding-block: 50px; }
+.heading { color: var(--navy); font-size: clamp(24px, 1.7vw, 30px); font-weight: 500; letter-spacing: 0.06em; line-height: 1.2; text-align: center; text-transform: uppercase; }
+.heading::after { content: ""; display: block; width: 40px; height: 2px; margin: 12px auto 0; background: var(--gold); }
+
+/* Lavie's button, in Aqua's colours: a navy block inside a gold hairline frame */
+.btn-frame { display: block; width: clamp(200px, 15vw, 260px); margin: 31px auto 0; padding: 8px; border: 0; background: var(--navy); color: #fff; font-size: clamp(16px, 1.2vw, 20px); font-weight: 600; outline: 1px solid var(--gold); outline-offset: 6px; transition: background-color 0.2s; }
+.btn-frame:hover { background: var(--navy-2); }
+.btn-frame:focus-visible { outline: 2px solid var(--navy); outline-offset: 6px; } /* the gold hairline is decoration; focus needs contrast on cream */
+.btn-click { padding: 4px 9px; border: 0; background: var(--navy); color: #fff; font-size: 16px; font-weight: 600; line-height: 1.4; outline: 1px solid var(--gold); outline-offset: 3px; transition: background-color 0.2s; }
+.btn-click:hover { background: var(--navy-2); }
+.btn-click:focus-visible { outline: 2px solid var(--navy); }
+
+/* ---------- introduction and highlights ---------- */
+
+.intro__eyebrow { margin-bottom: 12px; color: var(--gold-text); font-size: 13px; font-weight: 600; letter-spacing: 0.24em; text-align: center; text-transform: uppercase; }
+.intro__title { max-width: 30ch; margin: 0 auto 20px; color: var(--navy); font-size: clamp(22px, 2.1vw, 36px); font-weight: 500; line-height: 1.25; text-align: center; text-wrap: balance; }
+.intro__para { width: min(55vw, 100%); margin: 0 auto 10px; font-size: clamp(13px, 0.9vw, 15px); line-height: 30px; text-align: center; }
+.intro__more { width: min(55vw, 100%); margin: 6px auto 0; font-size: clamp(13px, 0.9vw, 15px); line-height: 1.8; }
+.intro__more summary { width: max-content; margin-inline: auto; padding: 6px 0; color: var(--navy); font-weight: 500; text-decoration: underline; text-decoration-color: var(--gold); text-decoration-thickness: 2px; text-underline-offset: 6px; }
+.intro__more[open] summary { margin-bottom: 8px; }
+.intro__more h2, .intro__more h3 { margin: 18px 0 6px; color: var(--navy); font-size: 16px; font-weight: 600; }
+.intro__more p, .intro__more ul { margin-top: 8px; }
+.intro__more ul { padding-left: 1.2em; list-style: disc; }
+.intro__more li::marker { color: var(--gold-text); }
+.specs { padding: 50px 0 60px; border-bottom: 1px solid #e2ddd0; }
+.specs__row { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); padding-inline: 12px; }
+.spec { padding-inline: 12px; text-align: center; }
+.spec .ico { display: block; width: 90px; height: 90px; margin: 0 auto 15px; color: var(--gold-text); stroke-width: 0.85; }
+.spec p { font-size: clamp(13px, 0.9vw, 15px); line-height: 1.4; }
+
+/* ---------- configuration ---------- */
+
+.config__note { margin-top: 40px; color: var(--ink-2); font-size: 15px; text-align: center; }
+.config { width: 100%; margin-top: 20px; border-collapse: collapse; table-layout: fixed; background: var(--paper-2); text-align: center; }
+.config th, .config td { height: 53px; padding: 10px 8px; border: 1px solid var(--navy); font-size: 16px; font-weight: 500; vertical-align: middle; }
+.config thead th { background: var(--navy); color: #fff; font-weight: 600; }
+.config__price { display: block; margin-bottom: 8px; color: var(--navy); font-weight: 600; }
+.config__fine { margin-top: 10px; color: var(--ink-2); font-size: 13px; text-align: center; }
+
+/* ---------- floor plans (the Aqua lead magnet, in Lavie's dress) ---------- */
+
+.plans { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 24px; margin-top: 55px; }
+.plan { display: flex; flex-direction: column; align-items: center; text-align: center; }
+.plan__frame { position: relative; width: 100%; aspect-ratio: 768 / 937; overflow: hidden; border: 8px solid #fff; background: #fff; box-shadow: 0 1px 3px rgb(0 0 0 / 10%); cursor: pointer; }
+.plan__frame img { width: 100%; height: 100%; object-fit: cover; filter: blur(2px); transform: scale(1.04); transition: transform 0.5s var(--ease); }
+.plan__frame:hover img { transform: scale(1.19); }
+.plan__lock { position: absolute; inset: 0; display: grid; place-items: center; }
+.plan__lock .ico { width: 46px; height: 46px; padding: 12px; background: var(--navy); color: var(--gold); }
+.plan h3 { margin: 16px 0 4px; color: var(--navy); font-size: 16px; font-weight: 600; line-height: 1.3; }
+.plan__floors { margin-bottom: 14px; color: var(--ink-2); font-size: 13px; line-height: 1.4; }
+.plan .btn-click { margin-top: auto; }
+
+/* ---------- amenities, drawn like Lavie's highlight row, twenty in a 5-column grid ---------- */
+
+.amenities { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 40px 24px; max-width: 1100px; margin: 55px auto 0; }
+.amenities li { font-size: 14px; line-height: 1.35; text-align: center; }
+.amenities .ico { display: block; width: 52px; height: 52px; margin: 0 auto 12px; color: var(--gold-text); stroke-width: 1; }
+
+/* ---------- gallery: tabs, a centred carousel, the lightbox ---------- */
+
+.gallery__tabs { display: flex; justify-content: center; gap: clamp(20px, 2.4vw, 40px); margin-top: 18px; padding-inline: 16px; }
+.gallery__tab { position: relative; padding: 6px 2px 12px; border: 0; background: none; color: var(--ink); font-size: clamp(16px, 1.3vw, 21px); font-weight: 500; }
+.gallery__tab[aria-selected="true"] { color: var(--navy); font-weight: 600; }
+.gallery__tab[aria-selected="true"]::after { content: ""; position: absolute; left: 25%; right: 25%; bottom: 0; height: 2px; background: var(--gold); }
+.carousel { --item-w: 30.56vw; margin-top: 30px; }
+.carousel__viewport { overflow-x: auto; scroll-snap-type: x mandatory; }
+.js .carousel__viewport { overflow: hidden; scroll-snap-type: none; touch-action: pan-y; }
+.carousel__track { display: flex; }
+.js .carousel__track { transition: transform 0.5s var(--ease); will-change: transform; }
+.carousel__item { flex: 0 0 var(--item-w); scroll-snap-align: center; }
+.shot { position: relative; display: block; width: 100%; padding: 0; border: 0; overflow: hidden; background: #ddd8cf; transform: scale(0.9); transition: transform 0.3s; }
+.is-center .shot { transform: scale(1); }
+.shot img { width: 100%; aspect-ratio: 16 / 9; object-fit: cover; transition: transform 0.5s var(--ease); }
+/* Lavie's hover, in gold: a tint over the picture and its tags (it slides in from the left and the picture zooms; see motion) */
+.shot::after { content: ""; position: absolute; inset: 0; z-index: 1; background: rgb(212 175 55 / 30%); opacity: 0; pointer-events: none; }
+@media (hover: hover) {
+  .shot { cursor: zoom-in; }
+  .shot:hover::after { opacity: 1; }
+}
+.shot:focus-visible { outline-offset: -4px; outline-color: #fff; box-shadow: inset 0 0 0 6px var(--navy); }
+.shot__label { position: absolute; left: 0; bottom: 0; padding: 3px 20px 3px 8px; background: #fff; color: #333; font-size: 11px; clip-path: polygon(0 0, calc(100% - 12px) 0, 100% 100%, 0 100%); }
+.shot__tag { position: absolute; right: 0; bottom: 0; padding: 5px 7px; background: var(--navy); color: #fff; font-size: 12px; font-weight: 600; letter-spacing: 0.02em; text-transform: uppercase; }
+.carousel__nav { display: none; justify-content: center; gap: 10px; margin-top: 25px; }
+.js .carousel__nav { display: flex; }
+.carousel__nav button { display: grid; place-items: center; width: 38px; height: 34px; padding: 0; border: 0; background: #fff; color: var(--navy); font-size: 18px; box-shadow: 0 1px 3px rgb(0 0 0 / 15%); transition: background-color 0.2s; }
+.carousel__nav button:hover { background: #fff; }
+
+.lightbox { width: min(1100px, 100% - 140px); max-width: none; max-height: none; margin: auto; padding: 0; border: 0; overflow: visible; background: transparent; }
+.lightbox::backdrop { background: rgb(0 0 0 / 90%); }
+.lightbox__figure img { width: 100%; max-height: 82dvh; object-fit: contain; }
+.lightbox__figure figcaption { margin-top: 12px; color: #fff; font-size: 14px; text-align: center; }
+.lightbox__btn { position: fixed; display: grid; place-items: center; width: 48px; height: 48px; padding: 0; border: 0; background: rgb(255 255 255 / 14%); color: #fff; font-size: 24px; transition: background-color 0.2s; }
+.lightbox__btn:hover { background: rgb(255 255 255 / 26%); }
+.lightbox__btn:focus-visible { outline-color: #fff; }
+.lightbox__close { top: 16px; right: 16px; }
+.lightbox__prev, .lightbox__next { top: 50%; transform: translateY(-50%); }
+.lightbox__prev { left: 16px; }
+.lightbox__next { right: 16px; }
+
+/* ---------- connectivity: the map beside Lavie's accordion ---------- */
+
+.location__grid { display: grid; grid-template-columns: 636fr 526fr; grid-template-rows: 1fr auto auto 1fr; grid-template-areas: "map ." "map head" "map acc" "map ."; column-gap: 64px; max-width: 1226px; }
+.location__head { grid-area: head; }
+.location__title { margin-bottom: 20px; color: var(--navy); font-size: clamp(24px, 2vw, 34px); font-weight: 500; letter-spacing: 3.6px; line-height: 1.1; }
+.location__sub { font-size: clamp(12px, 0.8vw, 14px); text-transform: uppercase; }
+.location__map { grid-area: map; aspect-ratio: 636 / 550; background: #e2ddd4; }
+.location__map iframe { display: block; width: 100%; height: 100%; border: 0; }
+.acc { grid-area: acc; margin-top: 22px; }
+.acc summary, .faq__list summary { display: flex; align-items: center; justify-content: space-between; gap: 24px; padding: 15px 0; color: var(--ink-2); }
+.acc summary { padding-inline: 2%; border-bottom: 1px solid var(--navy); font-size: clamp(14px, 1vw, 16px); text-transform: uppercase; }
+.acc details[open] > summary { font-weight: 600; }
+.acc summary::after, .faq__list summary::after { content: ""; flex: 0 0 15px; height: 15px; background: linear-gradient(var(--navy), var(--navy)) center / 15px 2px no-repeat, linear-gradient(var(--navy), var(--navy)) center / 2px 15px no-repeat; }
+.acc details[open] > summary::after, .faq__list details[open] > summary::after { background: linear-gradient(var(--navy), var(--navy)) center / 15px 2px no-repeat; }
+.acc summary:hover, .faq__list summary:hover { color: var(--navy); }
+.acc__list { padding: 10px 2% 16px; }
+.acc__list li { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; align-items: center; gap: 8px; padding: 5px 20px 5px 8px; font-size: 14px; }
+.acc__list .ico { width: 15px; height: 15px; color: var(--gold-text); stroke-width: 1.6; }
+.acc__list li > span:last-child { text-align: right; white-space: nowrap; }
+
+/* ---------- project updates: a status line and four steps ---------- */
+
+.updates__status { margin-top: 40px; font-size: clamp(18px, 1.6vw, 26px); font-weight: 500; text-align: center; text-wrap: balance; }
+.updates__status .ico { width: 1.2em; height: 1.2em; margin-right: 0.45em; color: var(--gold-text); vertical-align: -0.25em; }
+.updates__steps { display: grid; grid-auto-columns: minmax(0, 1fr); grid-auto-flow: column; max-width: 800px; margin: 50px auto 0; padding: 0; list-style: none; }
+.updates__steps li { position: relative; display: flex; flex-direction: column; align-items: center; gap: 4px; padding-inline: 10px; text-align: center; }
+.updates__steps li + li::before { content: ""; position: absolute; top: 17px; left: calc(-50% + 24px); right: calc(50% + 24px); height: 2px; background: var(--line); }
+.updates__steps .is-done + li::before { background: var(--gold); }
+.updates__dot { display: grid; place-items: center; width: 36px; height: 36px; margin-bottom: 10px; border: 2px solid var(--line); border-radius: 50%; background: var(--paper); color: var(--gold); }
+.updates__dot .ico { width: 22px; height: 22px; }
+.is-done .updates__dot { border-color: var(--navy); background: var(--navy); }
+.is-now .updates__dot { border-color: var(--navy); box-shadow: inset 0 0 0 5px var(--paper), inset 0 0 0 18px var(--gold); }
+.updates__steps strong { color: var(--navy); font-size: 15px; font-weight: 600; }
+.updates__steps strong + span { color: var(--ink-2); font-size: 13px; }
+
+/* ---------- questions ---------- */
+
+.faq__inner { max-width: 1100px; }
+.faq__list { margin-top: 24px; }
+.faq__list summary { border-bottom: 1px solid var(--rule); font-size: 16px; font-weight: 500; }
+.faq__list details > p { padding: 16px 0 10px; color: var(--ink-2); font-size: 14px; line-height: 1.6; }
+
+/* ---------- get in touch: the band on a photograph ---------- */
+
+.contact { position: relative; padding: 50px 0 36px; background: var(--navy) url("../images/aqua-podium-pool.jpg") center 60% / cover no-repeat; color: #fff; }
+.contact::before { content: ""; position: absolute; inset: 0; background: rgb(10 24 48 / 74%); }
+.contact .container { position: relative; }
+.contact__title { margin-bottom: 30px; font-size: clamp(20px, 1.5vw, 26px); font-weight: 500; text-align: center; text-transform: uppercase; }
+.contact__form { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) 135px; column-gap: 26px; max-width: 1180px; margin-inline: auto; }
+.contact .input { width: 100%; min-width: 0; height: 50px; padding: 0 14px; border: 0; border-radius: 0; background: #fff; color: #000; font-size: 16px; }
+.contact .input::placeholder { color: #595959; opacity: 1; }
+.contact .input:focus-visible { outline: 2px solid #fff; outline-offset: 2px; }
+.contact .input[aria-invalid="true"] { box-shadow: inset 0 -3px 0 var(--error); }
+.contact .field__tel { display: flex; background: #fff; }
+.contact .field__tel:focus-within { outline: 2px solid #fff; outline-offset: 2px; }
+.contact .field__tel .input { padding-left: 8px; }
+.contact .field__tel .input:focus-visible { outline: none; }
+.contact .field__prefix { display: flex; align-items: center; padding-left: 14px; color: #595959; }
+.contact__submit { display: flex; align-items: center; justify-content: center; gap: 8px; height: 50px; border: 0; background: var(--gold); color: var(--navy); font-size: 15px; font-weight: 600; transition: background-color 0.2s; }
+.contact__submit:hover { background: var(--gold-hover); }
+.contact__submit:focus-visible { outline-color: #fff; }
+.contact .field__help { min-height: 20px; margin-top: 4px; color: var(--error-on-dark); font-size: 13px; }
+.contact__error { grid-column: 1 / -1; color: var(--error-on-dark); font-size: 14px; text-align: center; }
+
+/* ---------- footer ---------- */
+
+.footer { padding: 34px 0 34px; border-top: 3px solid var(--gold); background: var(--navy-deep); color: #fff; text-align: center; }
+.footer__logo { width: auto; height: 56px; margin-inline: auto; }
+.footer__qr { margin-top: 25px; }
+.footer__qr img { width: 120px; height: 120px; margin-inline: auto; }
+.footer__qr figcaption { margin-top: 16px; font-size: 15px; text-transform: uppercase; }
+.footer__line { margin-top: 20px; font-size: clamp(13px, 1vw, 15px); }
+.footer a { color: #fff; text-underline-offset: 3px; }
+.footer a:focus-visible, .footer summary:focus-visible { outline-color: #fff; }
+.footer__legal { margin-top: 12px; }
+.footer__legal summary { display: inline-block; padding: 6px 0; font-size: clamp(13px, 1vw, 15px); text-decoration: underline; text-underline-offset: 3px; }
+.footer__legal p { max-width: 980px; margin: 8px auto 0; color: #d9d9d9; font-size: 13px; font-weight: 400; line-height: 1.6; text-align: left; }
+.footer__links span { margin-inline: 8px; }
+.footer__copy { margin-top: 18px; font-size: clamp(13px, 1vw, 15px); text-transform: uppercase; }
+
+/* ---------- contact chrome: WhatsApp everywhere, Lavie's black bar on phones ---------- */
+
+.wa { position: fixed; right: 22px; bottom: 22px; z-index: 40; display: grid; place-items: center; width: 56px; height: 56px; border-radius: 50%; background: var(--wa); color: #fff; box-shadow: 0 8px 20px rgb(0 0 0 / 25%); }
+.wa .ico { width: 30px; height: 30px; fill: currentColor; stroke: none; }
+.wa::before { content: ""; position: absolute; inset: 0; z-index: -1; border-radius: inherit; background: var(--wa); }
+.wa:focus-visible { outline-offset: 3px; }
+.wa { transition: opacity 0.3s var(--ease), transform 0.3s var(--ease), visibility 0s; }
+.wa.is-tucked { visibility: hidden; opacity: 0; transform: translateY(12px); transition: opacity 0.3s var(--ease), transform 0.3s var(--ease), visibility 0s linear 0.3s; }
+@media (prefers-reduced-motion: no-preference) { .wa::before { animation: ping 2.4s var(--ease) infinite; } }
+@keyframes ping { 0% { opacity: 0.5; transform: scale(1); } 80%, 100% { opacity: 0; transform: scale(1.7); } }
+.dock { display: none; }
+
+/* ---------- the lead dialog, after the Aqua reference ---------- */
+
+.enquiry { width: min(448px, 100% - 32px); max-height: min(94dvh, 46rem); margin: auto; padding: 0; border: 0; overflow: auto; overscroll-behavior: contain; background: var(--cream); color: var(--navy); }
+.enquiry::backdrop { background: rgb(0 0 0 / 80%); }
+.enquiry__head { position: relative; padding: 24px 64px 24px 28px; background: var(--navy); color: var(--cream); }
+.enquiry__logo { width: auto; height: 36px; }
+.enquiry__head h2 { margin-top: 16px; font-size: 30px; font-weight: 400; line-height: 1.2; text-wrap: balance; }
+.enquiry__head p { margin-top: 8px; color: var(--slate-3); font-size: 14px; font-weight: 400; }
+.enquiry__promise { display: flex; flex-wrap: wrap; gap: 6px 16px; margin-top: 14px; color: var(--cream); font-size: 12.5px; font-weight: 500; }
+.enquiry__promise li { display: inline-flex; align-items: center; gap: 6px; }
+.enquiry__promise .ico { width: 14px; height: 14px; color: var(--gold); }
+.enquiry__close { position: absolute; top: 12px; right: 12px; display: grid; place-items: center; width: 44px; height: 44px; padding: 0; border: 0; background: none; color: var(--cream); font-size: 18px; opacity: 0.8; transition: opacity 0.2s; }
+.enquiry__close:hover { opacity: 1; }
+.enquiry__close:focus-visible { outline-color: var(--cream); outline-offset: -4px; opacity: 1; }
+.enquiry__form { display: grid; gap: 14px; padding: 28px; }
+.line-input { width: 100%; min-width: 0; padding: 12px 0; border: 0; border-bottom: 1px solid rgb(15 35 66 / 22%); border-radius: 0; background: transparent; color: var(--navy); font-size: 16px; font-weight: 400; }
+.line-input::placeholder { color: var(--slate-2); opacity: 1; }
+.line-input:focus-visible { padding-bottom: 11px; border-bottom: 2px solid var(--navy); outline: none; }
+.line-input[aria-invalid="true"] { border-bottom-color: var(--error); }
+.line-tel { display: flex; align-items: flex-end; gap: 12px; }
+.line-tel > span { padding-bottom: 12px; color: var(--slate-2); font-weight: 400; }
+.field__help { min-height: 18px; margin-top: 4px; color: var(--error); font-size: 13px; font-weight: 400; }
+.bhk { display: flex; gap: 8px; min-width: 0; padding: 0; border: 0; }
+.bhk input { position: absolute; width: 1px; height: 1px; opacity: 0; }
+.bhk label { display: flex; flex: 1; align-items: center; justify-content: center; min-height: 44px; border: 1px solid rgb(15 35 66 / 22%); font-size: 14px; font-weight: 600; cursor: pointer; transition: border-color 0.2s, background-color 0.2s; }
+.bhk label:hover { border-color: var(--navy); }
+.bhk input:checked + label { border-color: var(--navy); background: var(--navy); color: var(--cream); }
+.bhk input:focus-visible + label { outline: 2px solid var(--navy); outline-offset: 2px; }
+.gold-btn { display: flex; align-items: center; justify-content: space-between; gap: 12px; width: 100%; margin-top: 6px; padding: 16px 24px; border: 0; background: var(--gold); color: var(--navy); font-size: 14px; font-weight: 600; letter-spacing: 0.18em; text-transform: uppercase; transition: background-color 0.2s, transform 0.1s; }
+.gold-btn:hover { background: var(--gold-hover); }
+.gold-btn:active { transform: scale(0.98); }
+.gold-btn:focus-visible { outline-color: var(--navy); outline-offset: 3px; }
+.gold-btn__arrow { width: 20px; height: 20px; transition: transform 0.2s; }
+.gold-btn:hover .gold-btn__arrow { transform: translateX(4px); }
+.gold-btn[aria-busy="true"] .gold-btn__arrow { display: none; }
+.spinner { display: none; width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; }
+[aria-busy="true"] { cursor: progress; }
+[aria-busy="true"] .spinner { display: block; animation: spin 0.9s linear infinite; }
+@keyframes spin { to { transform: rotate(360deg); } }
+.enquiry__error { min-height: 18px; color: var(--error); font-size: 13px; font-weight: 400; }
+.enquiry__error a, .contact__error a { color: inherit; font-weight: 600; }
+.enquiry__safe { display: flex; align-items: center; gap: 8px; color: var(--slate); font-size: 12px; font-weight: 400; }
+.enquiry__safe .ico { width: 16px; height: 16px; color: var(--emerald); }
+
+/* ---------- thank-you page: the Aqua promo's layout, on navy ---------- */
+
+.thanks { padding: 64px 0 88px; background: var(--navy); color: #fff; }
+.thanks__check { width: 48px; height: 48px; color: var(--gold); stroke-width: 1.6; }
+.thanks h1 { max-width: 15ch; margin-top: 24px; font-size: clamp(44px, 5vw, 72px); font-weight: 400; letter-spacing: -0.02em; line-height: 1.02; }
+.thanks h1 em { color: var(--gold); font-style: normal; }
+.thanks__lead { max-width: 36rem; margin-top: 24px; color: var(--slate-3); font-size: 16px; font-weight: 400; line-height: 1.6; }
+.thanks__actions { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; margin-top: 32px; }
+.thanks__call, .thanks__wa { display: inline-flex; align-items: center; gap: 8px; padding: 12px 20px; font-size: 15px; font-weight: 600; text-decoration: none; transition: filter 0.2s; }
+.thanks__call { background: var(--gold); color: var(--navy); }
+.thanks__wa { background: var(--wa); color: var(--navy); }
+.thanks__call:hover, .thanks__wa:hover { filter: brightness(1.08); }
+.thanks__call .ico, .thanks__wa .ico { width: 18px; height: 18px; }
+.thanks__wa .ico { fill: currentColor; stroke: none; }
+.thanks__back { padding: 12px 8px; color: var(--slate-3); font-size: 15px; text-underline-offset: 4px; }
+.thanks__back:hover { color: #fff; }
+.thanks a:focus-visible { outline-color: #fff; outline-offset: 3px; }
+.thanks__plans { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 20px; max-width: 1000px; margin-top: 64px; }
+.thanks__plans a { display: block; padding: 12px; background: #fff; color: #000; text-decoration: none; }
+.thanks__plans img { width: 100%; aspect-ratio: 768 / 937; object-fit: contain; }
+.thanks__plans p { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 4px 12px; margin-top: 12px; font-size: 20px; font-weight: 400; }
+.thanks__plans p span { font-size: 13px; font-weight: 500; text-decoration: underline; text-underline-offset: 3px; }
+.thanks__more { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 40px; }
+.thanks__more a { display: inline-block; padding: 12px 20px; border: 1px solid #fff; color: #fff; font-weight: 500; text-decoration: none; }
+.thanks__video { flex: 1 1 100%; aspect-ratio: 16 / 9; }
+
+/* ---------- motion: Lavie's AOS scroll animations and gallery hover; nothing moves under reduced motion ---------- */
+
+@media (prefers-reduced-motion: no-preference) {
+  /* AOS values: 100px slides, flips at perspective(2500px), 1s ease. Flips don't fade (the hidden back face hides them). */
+  .reveal-ready [data-reveal] { transition: opacity var(--t, 1s) ease var(--d, 0s), transform var(--t, 1s) ease var(--d, 0s); }
+  .reveal-ready [data-reveal^="fade"] { opacity: 0; }
+  .reveal-ready [data-reveal="fade-up"] { transform: translate3d(0, 100px, 0); }
+  .reveal-ready [data-reveal="fade-right"] { transform: translate3d(-100px, 0, 0); }
+  .reveal-ready [data-reveal="fade-left"] { transform: translate3d(100px, 0, 0); }
+  .reveal-ready [data-reveal^="flip"] { backface-visibility: hidden; }
+  .reveal-ready [data-reveal="flip-up"] { transform: perspective(2500px) rotateX(-100deg); }
+  .reveal-ready [data-reveal="flip-down"] { transform: perspective(2500px) rotateX(100deg); }
+  .reveal-ready [data-reveal].is-in { opacity: 1; transform: none; }
+  .reveal-ready [data-reveal^="flip"].is-in { transform: perspective(2500px) rotateX(0); }
+  @media (hover: hover) {
+    .shot::after { opacity: 1; transform: translateX(-101%); transition: transform 1s; }
+    .shot:hover::after { transform: none; transition-duration: 0.5s; }
+    .shot:hover img { transform: scale(1.19); }
+  }
+  .banner__copy > *, .banner__rera { animation: rise 1s var(--ease) both; }
+  .banner__sub { animation-delay: 0.12s; }
+  .banner__cc { animation-delay: 0.18s; }
+  .banner__lockup { animation-delay: 0.24s; }
+  .banner__price { animation-delay: 0.34s; }
+  .hero__slide.is-active img { animation: settle 6s ease-out both; } /* a slow settle while each picture shows */
+  .enquiry[open] { animation: pop 0.3s var(--ease); }
+}
+@keyframes rise { from { opacity: 0; transform: translateY(18px); } }
+@keyframes settle { from { transform: scale(1.06); } }
+@keyframes pop { from { opacity: 0; transform: translateY(12px) scale(0.98); } }
+
+/* ---------- narrower screens ---------- */
+
+@media (max-width: 74.99rem) {
+  .nav__links { gap: 22px; }
+  .nav__links a { font-size: 14px; letter-spacing: 0.5px; }
+}
+
+/* Below 992px: Lavie's phone header (logo and menu button) and its stacked banner */
+@media (max-width: 61.99rem) {
+  :root { --nav-h: 58px; }
+  .nav.is-open::after { content: ""; position: fixed; inset: 0; z-index: 0; background: rgb(0 0 0 / 50%); }
+  .nav__links { position: fixed; inset: 0 0 0 auto; z-index: 1; flex-direction: column; align-items: stretch; gap: 0; width: min(320px, 86vw); margin: 0; padding: 76px 28px 28px; background: #fff; color: #000; transform: translateX(100%); visibility: hidden; transition: transform 0.35s var(--ease), visibility 0s linear 0.35s; }
+  .nav.is-open .nav__links { transform: none; visibility: visible; transition: transform 0.35s var(--ease), visibility 0s; }
+  .nav__links a, .nav__links a:hover { padding: 14px 0; border-bottom: 1px solid #e3e7ee; color: var(--navy); font-size: 16px; letter-spacing: 0.5px; }
+  .nav__links a:focus-visible { outline-color: #000; }
+  .nav__cta { display: none; }
+  .nav__toggle { position: relative; z-index: 2; display: grid; place-items: center; width: 44px; height: 44px; margin-left: auto; padding: 0; border: 0; background: none; color: #fff; font-size: 26px; }
+  .nav.is-open .nav__toggle { color: #000; }
+  .nav.is-open .nav__toggle:focus-visible { outline-color: #000; }
+
+  .banner { display: flex; flex-direction: column; aspect-ratio: auto; padding: 10px 7.6vw 0; }
+  .banner__rera { position: static; order: -1; flex-direction: row; align-self: flex-end; margin: 0 -4.6vw 10px 0; font-size: max(8px, 1.5vw); text-align: right; }
+  .banner__rera img { width: 44px; }
+  .banner__photo { position: relative; inset: auto; width: 100%; height: auto; aspect-ratio: 4 / 3; padding: 1.4vw; }
+  .hero__tag { right: 3vw; bottom: 2.4vw; font-size: 9px; }
+  .hero__controls { left: 2.4vw; bottom: 1.4vw; }
+  .banner__copy { position: static; padding-top: 5vw; }
+  .banner__title { font-size: min(6.2vw, 46px); line-height: 1.08; }
+  .banner__sub { margin-top: 2.6vw; font-size: min(2.8vw, 16px); }
+  .banner__lockup { margin-top: 7vw; }
+  .lockup__by { padding-right: 3vw; }
+  .lockup__by > span:first-child { margin-bottom: 1.6vw; font-size: min(1.95vw, 12px); }
+  .lockup__logos { gap: 2.6vw; }
+  .lockup__logo { height: min(11vw, 58px); }
+  .banner__badges { gap: 2vw; margin-top: 3.2vw; }
+  .banner__cc { gap: 1.6vw; padding: 1.4vw 3vw 1.4vw 2vw; font-size: min(2.8vw, 14px); }
+  .banner__cc .ico { width: min(3.8vw, 18px); height: min(3.8vw, 18px); }
+  .lockup__name { padding-left: 3vw; border-left-width: 2px; font-size: min(5.3vw, 38px); }
+  .lockup__name span { margin-top: 1vw; font-size: min(2.2vw, 14px); }
+  .banner__price { margin: 4.5vw -7.6vw 0; padding: 3.4vw 7.6vw 4.6vw; border-top-width: 2px; font-size: min(2.8vw, 16px); }
+  .banner__tc { top: auto; right: 2vw; bottom: 16vw; font-size: 8px; }
+
+  .intro__para, .intro__more { width: 100%; max-width: 720px; }
+  .specs__row { grid-template-columns: repeat(3, minmax(0, 1fr)); row-gap: 36px; }
+  .plans { grid-template-columns: repeat(2, minmax(0, 1fr)); row-gap: 36px; }
+  .carousel { --item-w: 62vw; }
+  .location__grid { grid-template-columns: minmax(0, 1fr); grid-template-rows: none; grid-template-areas: "head" "map" "acc"; }
+  .location__head { margin-bottom: 30px; }
+}
+
+@media (max-width: 47.99rem) {
+  /* project updates run down the page: dot on the left, line to the next step */
+  .updates__steps { grid-template-columns: 1fr; grid-auto-flow: row; max-width: 420px; margin-top: 34px; }
+  .updates__steps li { display: grid; grid-template-columns: 36px 1fr; column-gap: 16px; align-items: start; padding: 0 0 26px; text-align: left; }
+  .updates__steps li + li::before { content: none; }
+  .updates__steps li:not(:last-child)::after { content: ""; position: absolute; top: 38px; bottom: 2px; left: 17px; width: 2px; background: var(--line); }
+  .updates__steps li.is-done::after { background: var(--gold); }
+  .updates__dot { grid-row: 1 / 3; margin: 0; }
+  .updates__steps li > strong, .updates__steps strong + span { grid-column: 2; }
+  .updates__steps strong { padding-top: 6px; }
+  .container { width: calc(100% - 28px); }
+  .section { padding-block: 34px; }
+  .banner__photo { aspect-ratio: 1 / 1; }
+  .intro__title { margin-bottom: 14px; font-size: 21px; }
+  .intro__para { font-size: 15px; line-height: 30px; }
+  .intro__more { font-size: 14px; }
+  .btn-frame { width: auto; min-width: 180px; padding: 8px 26px; font-size: 15px; }
+  .specs { padding: 34px 0 40px; }
+  .specs__row { grid-template-columns: repeat(2, minmax(0, 1fr)); row-gap: 32px; padding-inline: 6px; }
+  .spec { padding-inline: 8px; }
+  .spec .ico { width: 72px; height: 72px; margin-bottom: 12px; }
+  .spec p { font-size: 14px; }
+  .config { width: calc(100% + 28px); margin: 40px -14px 0; }
+  .config th, .config td { padding: 8px 6px; font-size: 15px; }
+  .plans { gap: 28px 14px; margin-top: 40px; }
+  .plan__frame { border-width: 5px; }
+  .plan__lock .ico { width: 38px; height: 38px; padding: 10px; }
+  .plan h3 { font-size: 14px; }
+  .amenities { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 26px 10px; margin-top: 40px; }
+  .amenities li { font-size: 12.5px; }
+  .amenities .ico { width: 40px; height: 40px; margin-bottom: 10px; }
+  .gallery__tabs { gap: 22px; }
+  .gallery__tab { font-size: 15px; }
+  .carousel { --item-w: 100vw; }
+  .shot { transform: none; }
+  .acc__list li { padding-right: 2px; }
+  .faq__list summary { border-bottom-color: var(--gold); font-size: 15px; }
+  .contact { padding: 36px 0 24px; }
+  .contact__form { grid-template-columns: minmax(0, 1fr); }
+  .contact__submit { width: 150px; margin: 4px auto 0; }
+  .footer__qr figcaption { font-size: 14px; }
+  .lightbox { width: calc(100% - 24px); }
+  .lightbox__prev, .lightbox__next { top: auto; bottom: 20px; transform: none; }
+  .lightbox__prev { left: calc(50% - 58px); }
+  .lightbox__next { right: calc(50% - 58px); }
+  .thanks { padding: 40px 0 56px; }
+  .thanks__plans { grid-template-columns: minmax(0, 1fr); margin-top: 40px; }
+
+  .dock { position: fixed; inset: auto 0 0; z-index: 45; display: grid; grid-template-columns: 1fr 1fr; height: calc(50px + env(safe-area-inset-bottom)); padding-bottom: env(safe-area-inset-bottom); border-top: 1px solid var(--gold); background: var(--navy); }
+  .dock button { display: flex; align-items: center; justify-content: center; gap: 6px; padding: 0; border: 0; background: none; color: #fff; font-size: 13px; font-weight: 500; }
+  .dock button:first-child { text-transform: uppercase; }
+  .dock button + button { border-left: 1px solid rgb(212 175 55 / 60%); }
+  .dock .ico { width: 14px; height: 14px; }
+  .dock button:focus-visible { outline-color: #fff; outline-offset: -4px; }
+  body:has(.dock) { padding-bottom: 50px; }
+  .wa { right: 14px; bottom: 64px; width: 50px; height: 50px; }
+  .wa .ico { width: 27px; height: 27px; }
+}
