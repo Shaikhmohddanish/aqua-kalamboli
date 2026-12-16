@@ -18,7 +18,9 @@
   var LOCATION = 'Kalamboli Sector 12, Roadpali';
 
   var TRACK_KEYS = ['utm_source', 'utm_medium', 'utm_campaign', 'utm_term', 'utm_content', 'gclid'];
-  var POPUP_DELAY_MS = 2000; // the client's rule: 2 s after the page opens and 2 s after every close, until a lead is sent
+  // The client's rule (16 Dec 2026): the popup opens 5 s after the page loads, then 30 s after every close, until a lead is sent.
+  var POPUP_FIRST_MS = 5000;
+  var POPUP_AGAIN_MS = 30000;
   var LEAD_KEY = 'aqua_lead';
   var THANK_YOU_URL = 'thankyou.html';
   var SALES_PHONE = '+91 70301 07060';
@@ -91,24 +93,24 @@
     dialog.addEventListener('close', function () {
       if (opener && document.body.contains(opener)) opener.focus();
       opener = null;
-      scheduleInvite(); // closed without sending: the invitation comes back
+      scheduleInvite(POPUP_AGAIN_MS); // closed without sending: the invitation comes back 30 s later
     });
 
-    // 3. The timed invitation (the client's rule): it opens 2 s after the page loads and again 2 s after every
+    // 3. The timed invitation (the client's rule): it opens 5 s after the page loads and again 30 s after every
     //    close, until the visitor sends a lead. It never opens over another dialog or while someone is typing in
-    //    a form; then it looks again 2 s later.
+    //    a form; then it looks again 5 s later.
     var inviteTimer = null;
-    function scheduleInvite() {
+    function scheduleInvite(delay) {
       window.clearTimeout(inviteTimer);
       if (!store || get(LEAD_KEY)) return;
       inviteTimer = window.setTimeout(function () {
         var typing = document.activeElement && document.activeElement.closest && document.activeElement.closest('form');
-        if (typing || document.querySelector('dialog[open]')) { scheduleInvite(); return; }
+        if (typing || document.querySelector('dialog[open]')) { scheduleInvite(POPUP_FIRST_MS); return; }
         opener = document.activeElement;
         openLead({ title: 'Pre-register for the best offers', source: 'auto-popup' });
-      }, POPUP_DELAY_MS);
+      }, delay);
     }
-    scheduleInvite();
+    scheduleInvite(POPUP_FIRST_MS);
   }
 
   // 4. One form: validation on blur once typed in, then live while wrong; send on submit.
